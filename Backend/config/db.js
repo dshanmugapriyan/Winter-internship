@@ -1,15 +1,13 @@
-const dns = require('node:dns')
 const mongoose = require('mongoose')
 
-dns.setServers(['1.1.1.1', '1.0.0.1'])
-
 const connectDB = async () => {
-    if (!process.env.MONGODB_URI) {
-        throw new Error('MONGODB_URI is not set in Backend/.env')
+    try {
+        await mongoose.connect(process.env.MONGO_URI)
+        console.log("DB connected successfully")
     }
-
-    await mongoose.connect(process.env.MONGODB_URI)
-    console.log('MongoDB connected')
+    catch (error) {
+        console.log("DB connection failed:", error.message)
+    }
 }
 
-module.exports = connectDB;
+module.exports = connectDB

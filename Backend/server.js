@@ -1,27 +1,31 @@
-require('dotenv').config()
+const express = require('express');
+const connectDB = require('./config/db');
+const helmet=require('helmet')
+const app = express();
+const cors=require('cors')
+const errorHandler=require('./middleware/errorMiddleware')
+require('dotenv').config();
 
-const express = require('express')
-const connectDB = require('./config/db')
-const app = express()
+connectDB();
+app.use(cors({
+    origin: 'http://localhost:5173',
+}))
+app.use(helmet())
+app.use(express.json());//accessing data from req it will convert raw data into json format
 
-app.use(express.json()) //accessing data from req it will convert raw data into json format
-app.use('/tasks', require('./Router/taskRoutes'))
+app.use('/tasks', require('./routes/taskRoutes'));
+app.use('/api', require('./routes/uploadRoutes'));
 
 app.get('/', (req, res) => {
-    res.send("Get api working")
-})
+    console.log(res.getHeaders());
+    res.send("Get API working");
+});
 
 app.get('/api', (req, res) => {
-    res.send("Get api working")
-})
-
-connectDB()
-    .then(() => {
-        app.listen(3000, () => {
-            console.log('server running on 3000')
-        })
-    })
-    .catch(error => {
-        console.error('Failed to start server:', error)
-        process.exitCode = 1
-    })
+    console.log(res.getHeaders());
+    res.send("Get API working");
+});
+app.use(errorHandler)
+app.listen(3000, () => {
+    console.log('Server running on port 3000');
+});
